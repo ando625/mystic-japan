@@ -3,6 +3,7 @@ import "./globals.css";
 import { AppBgmPlayer } from "@/components/audio/AppBgmPlayer";
 import { BottomNav } from "@/components/ui/BottomNav";
 import { MysticBackground } from "@/components/ui/MysticBackground";
+import { SakuraPetals } from "@/components/ui/SakuraPetals";
 import { Providers } from "@/app/providers";
 
 export const metadata: Metadata = {
@@ -25,6 +26,7 @@ export default function RootLayout({
         <Providers>
           <MysticBackground />
           <div className="min-h-screen pb-24">{children}</div>
+          <SakuraPetals />
           <AppBgmPlayer />
           <BottomNav />
         </Providers>

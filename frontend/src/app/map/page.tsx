@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Compass } from "lucide-react";
 import { getSpots } from "@/lib/api";
 import { useAuthStore } from "@/stores/auth-store";
+import { useSeason } from "@/hooks/useSeason";
 import { GlassPanel } from "@/components/ui/GlassPanel";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { SpotCard } from "@/components/spot/SpotCard";
@@ -17,10 +18,12 @@ const MapView = dynamic(() => import("@/components/map/MysticMap").then((mod) =>
 // 日本地図画面: APIからスポットを取得し、地図ピンと右側のスポットカードに反映します。
 export default function MapPage() {
   const { token } = useAuthStore();
+  // 桜モードの時だけ桜限定スポットも取得するため、表示モードをクエリに含めます。
+  const season = useSeason();
   // ログイン中はユーザーごとの解放状態も含めて取得します。
   const { data: spots = [] } = useQuery({
-    queryKey: ["spots", token],
-    queryFn: () => getSpots(token),
+    queryKey: ["spots", token, season],
+    queryFn: () => getSpots(token, season),
   });
 
   return (

@@ -19,8 +19,11 @@ class CollectionController extends Controller
         $progress->ensureInitialSpots($user);
 
         // 図鑑の達成率を計算するため、全スポット数とユーザーの解放済み数を使います。
-        $totalSpots = Spot::query()->count();
-        $unlockedCount = $user->collections()->count();
+        // 桜限定スポットはボーナス扱いなので、母数にも解放数にも含めず100%を超えないようにします。
+        $totalSpots = Spot::query()->regular()->count();
+        $unlockedCount = $user->collections()
+            ->whereHas('spot', fn ($query) => $query->regular())
+            ->count();
 
         // collectionsに記録されているspot_idだけを取り出して、解放済みスポット一覧を作ります。
         $spots = Spot::query()

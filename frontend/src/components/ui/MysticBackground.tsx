@@ -1,16 +1,12 @@
 "use client";
 
 import { motion, useScroll, useTransform } from "framer-motion";
-
-const homeBackgrounds = [
-  "/images/home/home.png",
-  "/images/home/home3.png",
-  "/images/home/home4.png",
-  "/images/home/home5.png",
-  "/images/home/home6.png",
-];
+import { seasonBackgrounds } from "@/data/season-backgrounds";
+import { useSeason } from "@/hooks/useSeason";
 
 export function MysticBackground() {
+  // 桜モードでは背景のスライド画像を桜の絶景に差し替えます。
+  const homeBackgrounds = seasonBackgrounds[useSeason()].slides;
   const { scrollY } = useScroll();
   const imageY = useTransform(scrollY, [0, 1200], [0, 90]);
   const starsY = useTransform(scrollY, [0, 1200], [0, -70]);

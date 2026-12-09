@@ -72,14 +72,19 @@ class AchievementService
 
     public function completionRate(User $user): int
     {
-        $totalSpots = Spot::query()->count();
+        // 桜限定スポットはボーナス扱いなので、達成率は通常スポットだけで計算します。
+        $totalSpots = Spot::query()->regular()->count();
 
         if ($totalSpots === 0) {
             // スポットが存在しない状態でもゼロ除算しないようにします。
             return 0;
         }
 
-        return (int) floor(($user->collections()->count() / $totalSpots) * 100);
+        $unlockedCount = $user->collections()
+            ->whereHas('spot', fn ($query) => $query->regular())
+            ->count();
+
+        return (int) floor(($unlockedCount / $totalSpots) * 100);
     }
 
     private function categoryUnlockCount(User $user, Achievement $achievement): int

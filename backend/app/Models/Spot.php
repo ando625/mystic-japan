@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -26,6 +27,13 @@ class Spot extends Model
 
     public const CATEGORY_OTHER = 'other';
 
+    // ?season= で受け付ける表示モードです。normalでは桜限定スポットを隠します。
+    public const SEASON_NORMAL = 'normal';
+
+    public const SEASON_SAKURA = 'sakura';
+
+    public const SEASONS = [self::SEASON_NORMAL, self::SEASON_SAKURA];
+
     protected $fillable = [
         // Seederや管理処理から一括登録できるスポット情報です。
         'name',
@@ -40,11 +48,13 @@ class Spot extends Model
         'longitude',
         'image_url',
         'images',
+        'sakura_images',
         'music_url',
         'video_url',
         'rarity',
         'mystic_points',
         'is_initially_unlocked',
+        'is_sakura_only',
     ];
 
     protected function casts(): array
@@ -55,11 +65,37 @@ class Spot extends Model
             'longitude' => 'decimal:7',
             // imagesはJSON配列としてDBへ保存し、PHPではarrayとして扱います。
             'images' => 'array',
+            // 桜モードで差し替える画像もJSON配列で保存します。
+            'sakura_images' => 'array',
             'rarity' => 'integer',
             'mystic_points' => 'integer',
             // 初回ログイン時に最初から解放するスポットかどうかです。
             'is_initially_unlocked' => 'boolean',
+            // 桜モードの時だけ表示するボーナススポットかどうかです。
+            'is_sakura_only' => 'boolean',
         ];
+    }
+
+    /**
+     * 表示モードに合わせてスポットを絞り込みます。桜モード以外では桜限定スポットを除外します。
+     *
+     * @param  Builder<Spot>  $query
+     */
+    public function scopeVisibleInSeason(Builder $query, ?string $season): void
+    {
+        if ($season !== self::SEASON_SAKURA) {
+            $query->where('is_sakura_only', false);
+        }
+    }
+
+    /**
+     * 図鑑の達成率の母数になる通常スポットだけに絞り込みます（桜限定はボーナス扱い）。
+     *
+     * @param  Builder<Spot>  $query
+     */
+    public function scopeRegular(Builder $query): void
+    {
+        $query->where('is_sakura_only', false);
     }
 
     public function collections(): HasMany

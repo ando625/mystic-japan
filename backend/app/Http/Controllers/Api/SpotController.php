@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 // スポット一覧・詳細・解放状態・訪問記録を扱うControllerです。
 class SpotController extends Controller
@@ -22,10 +23,15 @@ class SpotController extends Controller
             'category' => ['nullable', 'string', 'max:100'],
             'region' => ['nullable', 'string', 'max:255'],
             'unlocked' => ['nullable', 'boolean'],
+            'season' => ['nullable', 'string', Rule::in(Spot::SEASONS)],
         ]);
 
         // spotsテーブルを起点に、御朱印情報も一緒に取得します。
-        $query = Spot::query()->with('stamp')->orderBy('id');
+        // 桜モード以外では、桜限定スポットを一覧から外します。
+        $query = Spot::query()
+            ->with('stamp')
+            ->visibleInSeason($validated['season'] ?? null)
+            ->orderBy('id');
 
         if (! empty($validated['category'])) {
             $query->where('category', $validated['category']);

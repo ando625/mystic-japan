@@ -1,7 +1,7 @@
 import { fallbackAchievements } from "@/data/fallback-achievements";
 import { fallbackSpots } from "@/data/fallback-spots";
 import type { JsonApiResponse, RetrySpotQuizzesResponse, UnlockSpotResponse, VisitSpotResponse } from "@/types/api";
-import type { Achievement, CollectionSummary, Quiz, QuizAnswerResult, QuizOption, Spot, Stamp, User } from "@/types/domain";
+import type { Achievement, CollectionSummary, Quiz, QuizAnswerResult, QuizOption, Season, Spot, Stamp, User } from "@/types/domain";
 
 function resolveApiBaseUrl() {
   // ローカル・Render・明示指定のどれでも同じAPI関数を使えるよう、実行環境から接続先を決めます。
@@ -48,13 +48,14 @@ async function request<T>(path: string, token?: string | null, init?: RequestIni
   return response.json() as Promise<T>;
 }
 
-export async function getSpots(token?: string | null): Promise<Spot[]> {
+export async function getSpots(token?: string | null, season: Season = "normal"): Promise<Spot[]> {
   try {
-    const response = await request<JsonApiResponse<Spot[]>>("/spots", token);
+    // 桜限定スポットを出すかどうかはサーバー側で判定します。
+    const response = await request<JsonApiResponse<Spot[]>>(`/spots?season=${season}`, token);
     return response.data;
   } catch {
     // APIが起きていない開発中でも画面確認できるよう、最低限のフォールバックを返します。
-    return fallbackSpots;
+    return season === "sakura" ? fallbackSpots : fallbackSpots.filter((spot) => !spot.is_sakura_only);
   }
 }
 
@@ -85,9 +86,10 @@ export async function visitSpot(id: number, token: string) {
   });
 }
 
-export async function getStamps(token?: string | null): Promise<Stamp[]> {
+export async function getStamps(token?: string | null, season: Season = "normal"): Promise<Stamp[]> {
   try {
-    const response = await request<JsonApiResponse<Stamp[]>>(token ? "/me/stamps" : "/stamps", token);
+    const path = token ? "/me/stamps" : "/stamps";
+    const response = await request<JsonApiResponse<Stamp[]>>(`${path}?season=${season}`, token);
     return response.data;
   } catch {
     return [];
@@ -122,13 +124,16 @@ export async function getCollection(token?: string | null): Promise<{
   summary: CollectionSummary;
   data: Spot[];
 }> {
+  // 桜限定スポットはボーナス扱いなので、達成率の母数から外します（サーバー側と同じ扱い）。
+  const regularSpots = fallbackSpots.filter((spot) => !spot.is_sakura_only);
+
   if (!token) {
-    const unlocked = fallbackSpots.filter((spot) => spot.is_unlocked);
+    const unlocked = regularSpots.filter((spot) => spot.is_unlocked);
 
     return {
       summary: {
         unlocked_count: unlocked.length,
-        total_spots: fallbackSpots.length,
+        total_spots: regularSpots.length,
         completion_rate: 0,
         mystic_points: unlocked.reduce((sum, spot) => sum + spot.mystic_points, 0),
       },
@@ -142,7 +147,7 @@ export async function getCollection(token?: string | null): Promise<{
     return {
       summary: {
         unlocked_count: 0,
-        total_spots: fallbackSpots.length,
+        total_spots: regularSpots.length,
         completion_rate: 0,
         mystic_points: 0,
       },

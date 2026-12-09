@@ -16,12 +16,15 @@ import { SpotStoryTabs } from "@/components/spot/SpotStoryTabs";
 import { RarityStars } from "@/components/ui/RarityStars";
 import type { SpotMedia } from "@/types/domain";
 import { cn } from "@/lib/utils";
+import { useSeason } from "@/hooks/useSeason";
+import { spotImagesFor } from "@/lib/spot-images";
 
 // スポット詳細画面: 絶景メディア、AIガイド、BGM、御朱印、物語タブをまとめて表示します。
 export default function SpotDetailPage() {
   const params = useParams<{ id: string }>();
   const spotId = Number(params.id);
   const { token } = useAuthStore();
+  const season = useSeason();
   // サムネイルクリック時に選択中メディアを切り替えるための状態です。
   const [selectedMediaId, setSelectedMediaId] = useState<string | number | null>(null);
 
@@ -38,11 +41,14 @@ export default function SpotDetailPage() {
       return [];
     }
 
-    if (spot.media?.length) {
+    // 桜モードで桜画像があるスポットは、APIのmediaより桜画像を優先して並べます。
+    const usesSakuraImages = season === "sakura" && Boolean(spot.sakura_images?.length);
+
+    if (!usesSakuraImages && spot.media?.length) {
       return spot.media;
     }
 
-    const imageMedia = Array.from(new Set([...(spot.images ?? []), spot.image_url].filter(Boolean) as string[])).map(
+    const imageMedia = spotImagesFor(spot, season).map(
       (url, index) => ({
         id: `image-${index}`,
         type: "image" as const,
@@ -64,7 +70,7 @@ export default function SpotDetailPage() {
           },
         ]
       : imageMedia;
-  }, [spot]);
+  }, [season, spot]);
 
   // メインビューアは常に選択中の画像/動画を参照します。
   const selectedMedia = media.find((item) => item.id === selectedMediaId) ?? media[0] ?? null;

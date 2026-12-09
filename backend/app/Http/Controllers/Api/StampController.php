@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\StampResource;
+use App\Models\Spot;
 use App\Models\Stamp;
 use App\Services\ProgressService;
 use Illuminate\Http\JsonResponse;
@@ -11,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 // 御朱印帳に表示する御朱印一覧と、ユーザーの獲得状態を扱うControllerです。
 class StampController extends Controller
@@ -18,6 +20,10 @@ class StampController extends Controller
     // 未ログインなら未獲得状態、ログイン済みならuser_stampsを見て獲得状態を付けて返します。
     public function index(Request $request, ProgressService $progress): AnonymousResourceCollection
     {
+        $validated = $request->validate([
+            'season' => ['nullable', 'string', Rule::in(Spot::SEASONS)],
+        ]);
+
         $user = $request->user() ?? Auth::guard('sanctum')->user();
 
         if ($user) {
@@ -31,8 +37,10 @@ class StampController extends Controller
             : collect();
 
         // 御朱印帳では未獲得も表示するため、stampsテーブルは全件取得します。
+        // 桜モード以外では、桜限定スポットの御朱印を御朱印帳に出しません。
         $stamps = Stamp::query()
             ->with('spot')
+            ->whereHas('spot', fn ($query) => $query->visibleInSeason($validated['season'] ?? null))
             ->orderBy('id')
             ->get();
 
