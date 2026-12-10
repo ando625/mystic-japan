@@ -4,6 +4,7 @@ namespace Tests\Feature\Api;
 
 use App\Models\Spot;
 use App\Models\User;
+use App\Services\ProgressService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -20,7 +21,7 @@ class CollectionAndAchievementTest extends TestCase
         $spot = Spot::query()->where('is_initially_unlocked', false)->firstOrFail();
         Sanctum::actingAs($user);
 
-        $this->postJson("/api/spots/{$spot->id}/unlock")->assertCreated();
+        app(ProgressService::class)->unlockSpot($user, $spot);
 
         $response = $this->getJson('/api/collections');
 

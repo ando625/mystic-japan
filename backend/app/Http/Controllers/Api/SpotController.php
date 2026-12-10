@@ -6,10 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\SpotResource;
 use App\Models\Spot;
 use App\Services\ProgressService;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 
@@ -70,66 +68,6 @@ class SpotController extends Controller
         return new SpotResource($spot);
     }
 
-    public function unlock(Request $request, Spot $spot, ProgressService $progress): JsonResponse
-    {
-        // 現在のUIでは手動解放しませんが、互換用APIとして残しています。
-        $result = $progress->unlockSpot($request->user(), $spot);
-
-        return response()->json([
-            'collection' => [
-                'spot_id' => $spot->id,
-                'unlocked_at' => $result['progress']->unlocked_at?->toISOString(),
-            ],
-            'user_progress' => [
-                'is_unlocked' => (bool) $result['progress']->is_unlocked,
-                'unlocked_at' => $result['progress']->unlocked_at?->toISOString(),
-                'visited_at' => $result['progress']->visited_at?->toISOString(),
-                'stamp_obtained' => false,
-                'total_points' => $progress->totalPoints($request->user()),
-                'answered_quiz_ids' => $this->answeredQuizIds($request->user(), $spot),
-            ],
-            'gained_points' => $result['gained_points'],
-            'new_achievements' => $result['new_achievements']->map(fn ($achievement) => [
-                'id' => $achievement->id,
-                'title' => $achievement->title,
-            ])->values(),
-            'already_unlocked' => $result['already_unlocked'],
-        ], $result['already_unlocked'] ? 200 : 201);
-    }
-
-    public function visit(Request $request, Spot $spot, ProgressService $progress): JsonResponse
-    {
-        // 訪問記録は残せますが、御朱印はクイズ達成時だけ付与します。
-        $result = $progress->visitSpot($request->user(), $spot->load('stamp'));
-        $obtainedAt = $result['stamp']
-            ? $request->user()->stamps()->whereKey($result['stamp']->id)->value('user_stamps.obtained_at')
-            : null;
-
-        return response()->json([
-            'spot_id' => $spot->id,
-            'visited_at' => $result['progress']->visited_at?->toISOString(),
-            'stamp_obtained' => (bool) $result['stamp'],
-            'stamp' => $result['stamp'] ? [
-                'id' => $result['stamp']->id,
-                'spot_id' => $spot->id,
-                'name' => $result['stamp']->name,
-                'description' => $result['stamp']->description,
-                'image_path' => $result['stamp']->image_path,
-                'rarity' => $result['stamp']->rarity,
-                'is_obtained' => true,
-                'obtained_at' => $obtainedAt ? Carbon::parse($obtainedAt)->toISOString() : null,
-            ] : null,
-            'user_progress' => [
-                'is_unlocked' => (bool) $result['progress']->is_unlocked,
-                'unlocked_at' => $result['progress']->unlocked_at?->toISOString(),
-                'visited_at' => $result['progress']->visited_at?->toISOString(),
-                'stamp_obtained' => (bool) $result['stamp'],
-                'total_points' => $progress->totalPoints($request->user()),
-                'answered_quiz_ids' => $this->answeredQuizIds($request->user(), $spot),
-            ],
-        ]);
-    }
-
     private function markUnlocked($spots, $user): void
     {
         if (! $user) {
@@ -174,15 +112,5 @@ class SpotController extends Controller
     {
         // 通常は$request->user()で取れますが、公開APIでもBearerトークンがあれば拾えるようにしています。
         return $request->user() ?? Auth::guard('sanctum')->user();
-    }
-
-    private function answeredQuizIds($user, Spot $spot): array
-    {
-        // フロントで「このスポットのどのクイズに回答済みか」を判断するためのID一覧です。
-        return $user->quizAnswers()
-            ->whereHas('quiz', fn ($query) => $query->where('spot_id', $spot->id))
-            ->pluck('quiz_id')
-            ->values()
-            ->all();
     }
 }

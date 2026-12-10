@@ -147,62 +147,6 @@ Response:
 }
 ```
 
-### POST `/spots/{spot}/unlock`
-
-スポットを解放します。
-
-現在のUIでは手動解放ボタンを表示せず、通常は神話クイズで御朱印を獲得した時に解放します。
-このAPIは既存実装との互換や管理用のために残しています。
-
-認証: 必須
-
-Response:
-
-```json
-{
-  "collection": {
-    "spot_id": 1,
-    "unlocked_at": "2026-07-02T12:00:00+09:00"
-  },
-  "gained_points": 100,
-  "new_achievements": [
-    {
-      "id": 1,
-      "title": "鳥居の導き手"
-    }
-  ],
-  "already_unlocked": false
-}
-```
-
-### POST `/spots/{spot}/visit`
-
-スポットの訪問日時だけを記録します。
-
-現在の仕様では、訪問済みにしても御朱印は獲得しません。
-御朱印は神話クイズで4問中3問以上正解した場合のみ獲得します。
-
-認証: 必須
-
-Response:
-
-```json
-{
-  "spot_id": 1,
-  "visited_at": "2026-07-02T12:00:00+09:00",
-  "stamp_obtained": false,
-  "stamp": null,
-  "user_progress": {
-    "is_unlocked": false,
-    "unlocked_at": null,
-    "visited_at": "2026-07-02T12:00:00+09:00",
-    "stamp_obtained": false,
-    "total_points": 0,
-    "answered_quiz_ids": []
-  }
-}
-```
-
 ## 神話クイズ
 
 ### GET `/spots/{spot}/quizzes`

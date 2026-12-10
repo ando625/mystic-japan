@@ -13,3 +13,16 @@ updates:
     directory: "/backend"
     schedule:
       interval: "weekly"
+
+  # フロントエンドのnpmパッケージ（package.json / package-lock.json は frontend/ にある）
+  - package-ecosystem: "npm"
+    directory: "/frontend"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+
+  # フロントエンドのベースイメージ（frontend/Dockerfile）
+  - package-ecosystem: "docker"
+    directory: "/frontend"
+    schedule:
+      interval: "weekly"

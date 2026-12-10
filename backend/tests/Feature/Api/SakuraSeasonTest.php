@@ -4,6 +4,7 @@ namespace Tests\Feature\Api;
 
 use App\Models\Spot;
 use App\Models\User;
+use App\Services\ProgressService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -66,10 +67,14 @@ class SakuraSeasonTest extends TestCase
         $sakuraSpot = Spot::query()->where('is_sakura_only', true)->firstOrFail();
         Sanctum::actingAs($user);
 
-        $this->postJson("/api/spots/{$sakuraSpot->id}/unlock")->assertCreated();
+        app(ProgressService::class)->unlockSpot($user, $sakuraSpot);
 
         // 初期解放2件だけが達成率に数えられ、桜限定スポットは母数・解放数のどちらにも入りません。
         $this->getJson('/api/collections')
+            ->assertOk()
+            ->assertJsonPath('summary.unlocked_count', 2)
+            ->assertJsonPath('summary.total_spots', 14);
+        $this->getJson('/api/me')
             ->assertOk()
             ->assertJsonPath('summary.unlocked_count', 2)
             ->assertJsonPath('summary.total_spots', 14);
