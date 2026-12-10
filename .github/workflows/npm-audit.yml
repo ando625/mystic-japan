@@ -1,0 +1,32 @@
+# フロントエンドのnpmパッケージに既知の脆弱性がないかをチェックする
+name: npm audit
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # 毎週月曜 9:00（日本時間）に定期チェック
+    - cron: "0 0 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: package.json と package-lock.json が一致しているか確認
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: 脆弱性チェック（見つかったら失敗にする）
+        run: npm audit --audit-level=low

@@ -34,7 +34,8 @@ return [
 
     'allowed_origins_patterns' => [
         '#^https://mystic-japan-web\.onrender\.com$#',
-        '#^https://[a-z0-9-]+-web\.onrender\.com$#',
+        // Render のプレビュー環境（mystic-japan-web-pr-12 など）だけを許可し、他人のサイトは許可しません。
+        '#^https://mystic-japan-web-pr-[0-9]+\.onrender\.com$#',
     ],
 
     'allowed_headers' => ['*'],
