@@ -1,7 +1,7 @@
 import { fallbackAchievements } from "@/data/fallback-achievements";
 import { fallbackSpots } from "@/data/fallback-spots";
 import { useAuthStore } from "@/stores/auth-store";
-import type { JsonApiResponse, RetrySpotQuizzesResponse, UnlockSpotResponse, VisitSpotResponse } from "@/types/api";
+import type { JsonApiResponse, RetrySpotQuizzesResponse } from "@/types/api";
 import type { Achievement, CollectionSummary, Quiz, QuizAnswerResult, QuizOption, Spot, Stamp, User } from "@/types/domain";
 
 function resolveApiBaseUrl() {
@@ -79,18 +79,6 @@ export async function getSpot(id: number, token?: string | null): Promise<Spot> 
 
     return spot;
   }
-}
-
-export async function unlockSpot(id: number, token: string) {
-  return request<UnlockSpotResponse>(`/spots/${id}/unlock`, token, {
-    method: "POST",
-  });
-}
-
-export async function visitSpot(id: number, token: string) {
-  return request<VisitSpotResponse>(`/spots/${id}/visit`, token, {
-    method: "POST",
-  });
 }
 
 export async function getStamps(token?: string | null): Promise<Stamp[]> {

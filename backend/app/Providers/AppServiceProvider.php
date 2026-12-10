@@ -22,6 +22,16 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // ログイン・新規登録の回数制限です（routes/api.php の throttle:auth）。
+        // 同じメールアドレスとIPの組み合わせごとに、1分に5回まで受け付けます。超えたら429を返します。
+        RateLimiter::for('auth', function (Request $request) {
+            $email = mb_strtolower((string) $request->input('email'));
+
+            return Limit::perMinute(5)->by($email.'|'.$request->ip())->response(fn () => response()->json([
+                'message' => 'ログインの試行回数が多すぎます。1分ほど待ってからお試しください。',
+            ], 429));
+        });
+
         // AI旅ガイドの回数制限です（routes/api.php の throttle:ai-guide）。
         // 1人あたり（1分・1日）と、全員あわせた1日の回数を数え、どれかを超えたら429を返します。
         RateLimiter::for('ai-guide', function (Request $request) {

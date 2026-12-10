@@ -71,29 +71,6 @@ class ProgressService
     }
 
     /**
-     * @return array{progress: UserSpot, stamp: Stamp|null, stamp_obtained: bool}
-     */
-    public function visitSpot(User $user, Spot $spot): array
-    {
-        // 訪問記録はメモ用途だけにし、御朱印や解放報酬はクイズ達成時だけ付与します。
-        $progress = UserSpot::query()->firstOrCreate([
-            'user_id' => $user->id,
-            'spot_id' => $spot->id,
-        ]);
-
-        if (! $progress->visited_at) {
-            $progress->visited_at = now();
-            $progress->save();
-        }
-
-        return [
-            'progress' => $progress,
-            'stamp' => null,
-            'stamp_obtained' => false,
-        ];
-    }
-
-    /**
      * @return array{stamp: Stamp, already_obtained: bool}
      */
     public function obtainStamp(User $user, Stamp $stamp): array
