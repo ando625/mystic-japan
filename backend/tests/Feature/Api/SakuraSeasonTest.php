@@ -69,14 +69,14 @@ class SakuraSeasonTest extends TestCase
 
         app(ProgressService::class)->unlockSpot($user, $sakuraSpot);
 
-        // 初期解放2件だけが達成率に数えられ、桜限定スポットは母数・解放数のどちらにも入りません。
+        // 桜限定スポットは解放しても、達成率の母数・解放数のどちらにも入りません。
         $this->getJson('/api/collections')
             ->assertOk()
-            ->assertJsonPath('summary.unlocked_count', 2)
+            ->assertJsonPath('summary.unlocked_count', 0)
             ->assertJsonPath('summary.total_spots', 14);
         $this->getJson('/api/me')
             ->assertOk()
-            ->assertJsonPath('summary.unlocked_count', 2)
+            ->assertJsonPath('summary.unlocked_count', 0)
             ->assertJsonPath('summary.total_spots', 14);
     }
 }
