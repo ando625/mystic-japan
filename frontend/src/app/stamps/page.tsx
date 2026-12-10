@@ -10,6 +10,7 @@ import { useSeason } from "@/hooks/useSeason";
 import { useProgressStore } from "@/stores/progress-store";
 import { StampSeal } from "@/components/stamp/StampSeal";
 import { GlassPanel } from "@/components/ui/GlassPanel";
+import { LoadingIndicator } from "@/components/ui/LoadingIndicator";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { RarityStars } from "@/components/ui/RarityStars";
 
@@ -20,7 +21,7 @@ export default function StampsPage() {
   const season = useSeason();
   const syncFromStamps = useProgressStore((state) => state.syncFromStamps);
   // ログイン中はユーザーごとの獲得状態、未ログイン時は未獲得状態の一覧を取得します。
-  const { data: stamps = [] } = useQuery({
+  const { data: stamps = [], isPending } = useQuery({
     queryKey: ["stamps", token, season],
     queryFn: () => getStamps(token, season),
   });
@@ -39,7 +40,7 @@ export default function StampsPage() {
         action={
           <div className="inline-flex items-center gap-2 rounded-[8px] border border-violet-300/25 bg-slate-950/55 px-4 py-3 text-sm text-violet-100">
             <ScrollText className="h-4 w-4" />
-            {obtainedCount} / {stamps.length}
+            {isPending ? "-" : `${obtainedCount} / ${stamps.length}`}
           </div>
         }
       />
@@ -51,6 +52,7 @@ export default function StampsPage() {
           </Link>
         </GlassPanel>
       ) : null}
+      {isPending ? <LoadingIndicator label="御朱印を読み込み中..." /> : null}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {stamps.map((stamp) => (
           <GlassPanel key={stamp.id} glow={stamp.is_obtained} className="overflow-hidden p-3">

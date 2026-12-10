@@ -12,6 +12,7 @@ import type { Quiz, QuizAnswerResult, QuizOption, Spot } from "@/types/domain";
 import { cn } from "@/lib/utils";
 import { GlassPanel } from "@/components/ui/GlassPanel";
 import { GlowLink } from "@/components/ui/GlowButton";
+import { LoadingIndicator } from "@/components/ui/LoadingIndicator";
 import { PageHeader } from "@/components/ui/PageHeader";
 
 export default function SpotQuizPage() {
@@ -26,7 +27,7 @@ export default function SpotQuizPage() {
     queryKey: ["spot", spotId, token],
     queryFn: () => getSpot(spotId, token),
   });
-  const { data: quizzes = [] } = useQuery({
+  const { data: quizzes = [], isPending: isQuizzesPending } = useQuery({
     queryKey: ["spot-quizzes", spotId, token],
     queryFn: () => getSpotQuizzes(spotId, token),
   });
@@ -163,6 +164,7 @@ export default function SpotQuizPage() {
               </span>
             </div>
           </GlassPanel>
+          {isQuizzesPending ? <LoadingIndicator label="クイズを読み込み中..." /> : null}
           {quizzes.map((quiz, index) => (
             <QuizCard
               key={quiz.id}

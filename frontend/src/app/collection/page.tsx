@@ -7,6 +7,7 @@ import { useAuthStore } from "@/stores/auth-store";
 import { useSeason } from "@/hooks/useSeason";
 import { completionRate } from "@/lib/utils";
 import { GlassPanel } from "@/components/ui/GlassPanel";
+import { LoadingIndicator } from "@/components/ui/LoadingIndicator";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { SpotCard } from "@/components/spot/SpotCard";
 
@@ -16,11 +17,11 @@ export default function CollectionPage() {
   // 桜モードの時だけ桜限定スポットも取得するため、表示モードをクエリに含めます。
   const season = useSeason();
   // スポット一覧と集計APIを両方取得し、API集計がない時はフロント側で最低限の集計を行います。
-  const { data: spots = [] } = useQuery({
+  const { data: spots = [], isPending: isSpotsPending } = useQuery({
     queryKey: ["spots", token, season],
     queryFn: () => getSpots(token, season),
   });
-  const { data: collection } = useQuery({
+  const { data: collection, isPending: isCollectionPending } = useQuery({
     queryKey: ["collection", token],
     queryFn: () => getCollection(token),
   });
@@ -33,9 +34,23 @@ export default function CollectionPage() {
     mystic_points: 0,
   };
 
+  const header = (
+    <PageHeader title="図鑑コレクション" subtitle="解放した神域が増えるほど、失われた記憶が星図のようにつながります。" />
+  );
+
+  // 集計が届く前に「0%」と見えないよう、両方そろうまで読み込み中を表示します。
+  if (isSpotsPending || isCollectionPending) {
+    return (
+      <main className="mx-auto max-w-7xl px-4 py-8 md:px-8">
+        {header}
+        <LoadingIndicator label="図鑑を読み込み中..." />
+      </main>
+    );
+  }
+
   return (
     <main className="mx-auto max-w-7xl px-4 py-8 md:px-8">
-      <PageHeader title="図鑑コレクション" subtitle="解放した神域が増えるほど、失われた記憶が星図のようにつながります。" />
+      {header}
       <section className="mb-6 grid gap-4 md:grid-cols-3">
         <GlassPanel glow className="p-5">
           <p className="text-sm text-cyan-100/70">発見率</p>
