@@ -40,7 +40,7 @@ class SpotSeeder extends Seeder
                 'video_url' => null,
                 'rarity' => 4,
                 'mystic_points' => 100,
-                'is_initially_unlocked' => true,
+                'is_initially_unlocked' => false,
             ],
             [
                 'name' => '神の子池',
@@ -59,7 +59,7 @@ class SpotSeeder extends Seeder
                 'video_url' => null,
                 'rarity' => 4,
                 'mystic_points' => 100,
-                'is_initially_unlocked' => true,
+                'is_initially_unlocked' => false,
             ],
             [
                 'name' => '白神山地',
