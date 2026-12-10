@@ -124,6 +124,18 @@ class GameProgressTest extends TestCase
             ->assertJsonPath('data.0.is_obtained', true);
     }
 
+    public function test_stamp_cannot_be_obtained_without_quiz(): void
+    {
+        $this->seed();
+
+        $user = User::factory()->create();
+        $stamp = Stamp::query()->firstOrFail();
+        Sanctum::actingAs($user);
+
+        $this->postJson("/api/stamps/{$stamp->id}/obtain")->assertNotFound();
+        $this->assertSame(0, $user->stamps()->count());
+    }
+
     public function test_my_stamps_reflects_stamp_obtained_from_quiz_completion(): void
     {
         $this->seed();

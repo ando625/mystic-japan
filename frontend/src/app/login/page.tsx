@@ -117,7 +117,9 @@ export default function LoginPage() {
               <p className="text-sm text-rose-200">
                 {mode === "login"
                   ? "ログインに失敗しました。メールアドレスとパスワードを確認してください。"
-                  : "登録に失敗しました。パスワードは8文字以上、メールアドレスは未使用のものを入力してください。"}
+                  : mutation.error.message === "API request failed: 429"
+                    ? "新規登録の回数が多すぎます。時間をおいてからお試しください。"
+                    : "登録に失敗しました。パスワードは8文字以上、メールアドレスは未使用のものを入力してください。"}
               </p>
             ) : null}
           </form>

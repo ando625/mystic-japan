@@ -13,7 +13,8 @@ use Illuminate\Support\Facades\Route;
 // 新規登録・ログインは、まだトークンを持っていないユーザーが呼ぶ入口です。
 // パスワードの総当たりを防ぐため、回数制限（throttle:auth）を付けています。
 Route::middleware('throttle:auth')->group(function (): void {
-    Route::post('/register', [AuthController::class, 'register']);
+    // 登録は、大量のアカウント作成を防ぐため、接続元ごとの回数制限（throttle:register）も付けます。
+    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:register');
     Route::post('/login', [AuthController::class, 'login']);
 });
 
@@ -35,7 +36,6 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::get('/collections', [CollectionController::class, 'index']);
     Route::get('/achievements', [AchievementController::class, 'index']);
     Route::get('/me/stamps', [StampController::class, 'mine']);
-    Route::post('/stamps/{stamp}/obtain', [StampController::class, 'obtain']);
 
     // クイズ回答APIです。正解数が条件を満たすと、御朱印獲得とスポット解放まで行います。
     Route::post('/quizzes/{quiz}/answer', [QuizController::class, 'answer']);
