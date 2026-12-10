@@ -1,9 +1,11 @@
 "use client";
 
+import { useState } from "react";
 import L from "leaflet";
 import { MapContainer, Marker, Popup, TileLayer } from "react-leaflet";
 import Link from "next/link";
 import type { Spot } from "@/types/domain";
+import { LoadingIndicator } from "@/components/ui/LoadingIndicator";
 import { RarityStars } from "@/components/ui/RarityStars";
 
 const japanBounds: L.LatLngBoundsExpression = [
@@ -74,50 +76,62 @@ function positionedSpots(spots: Spot[]) {
 const cartoApiKey = process.env.NEXT_PUBLIC_CARTO_API_KEY;
 const cartoTileUrl = `https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png${cartoApiKey ? `?key=${encodeURIComponent(cartoApiKey)}` : ""}`;
 
-export function MysticMap({ spots }: { spots: Spot[] }) {
+export function MysticMap({ spots, isLoadingSpots }: { spots: Spot[]; isLoadingSpots: boolean }) {
+  // 最初の地図画像がそろうまで「読み込み中」を出します。拡大・移動のたびには出しません。
+  const [isMapReady, setIsMapReady] = useState(false);
   const markers = positionedSpots(spots);
 
   return (
-    <MapContainer
-      center={[37.8, 137.8]}
-      className="h-full min-h-[620px] w-full"
-      maxBounds={japanBounds}
-      maxBoundsViscosity={0.95}
-      minZoom={5}
-      scrollWheelZoom
-      worldCopyJump={false}
-      zoom={5}
-    >
-      <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
-        bounds={japanBounds}
-        noWrap
-        url={cartoTileUrl}
-      />
-      {markers.map(({ spot, position }) => (
-        <Marker key={spot.id} icon={createPinIcon(spot)} position={position}>
-          <Popup
-            autoPan
-            autoPanPadding={[72, 120]}
-            className="mystic-popup"
-            closeButton={false}
-            keepInView
-            maxWidth={260}
-            minWidth={210}
-          >
-            <div className="min-w-52 space-y-2 bg-slate-950 text-slate-100">
-              <p className="text-xs text-cyan-200">{spot.region}</p>
-              <h3 className="text-base font-semibold">{spot.name}</h3>
-              <RarityStars value={spot.rarity} />
-              <p className="text-xs leading-5 text-slate-300">{spot.prefecture}</p>
-              {!spot.is_unlocked ? <p className="text-xs text-violet-200">未解放: 詳細で条件を確認</p> : null}
-              <Link className="text-sm font-medium text-violet-200" href={`/spots/${spot.id}`}>
-                詳細へ
-              </Link>
-            </div>
-          </Popup>
-        </Marker>
-      ))}
-    </MapContainer>
+    <div className="relative isolate h-full">
+      <MapContainer
+        center={[37.8, 137.8]}
+        className="h-full min-h-[620px] w-full"
+        maxBounds={japanBounds}
+        maxBoundsViscosity={0.95}
+        minZoom={5}
+        scrollWheelZoom
+        worldCopyJump={false}
+        zoom={5}
+      >
+        <TileLayer
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
+          bounds={japanBounds}
+          eventHandlers={{ load: () => setIsMapReady(true) }}
+          noWrap
+          url={cartoTileUrl}
+        />
+        {markers.map(({ spot, position }) => (
+          <Marker key={spot.id} icon={createPinIcon(spot)} position={position}>
+            <Popup
+              autoPan
+              autoPanPadding={[72, 120]}
+              className="mystic-popup"
+              closeButton={false}
+              keepInView
+              maxWidth={260}
+              minWidth={210}
+            >
+              <div className="min-w-52 space-y-2 bg-slate-950 text-slate-100">
+                <p className="text-xs text-cyan-200">{spot.region}</p>
+                <h3 className="text-base font-semibold">{spot.name}</h3>
+                <RarityStars value={spot.rarity} />
+                <p className="text-xs leading-5 text-slate-300">{spot.prefecture}</p>
+                {!spot.is_unlocked ? <p className="text-xs text-violet-200">未解放: 詳細で条件を確認</p> : null}
+                <Link className="text-sm font-medium text-violet-200" href={`/spots/${spot.id}`}>
+                  詳細へ
+                </Link>
+              </div>
+            </Popup>
+          </Marker>
+        ))}
+      </MapContainer>
+      {!isMapReady || isLoadingSpots ? (
+        // 読み込み中でも地図を操作できるよう、クリックは下の地図へ通します。
+        <LoadingIndicator
+          className="pointer-events-none absolute inset-0 z-[1000] bg-slate-950/50"
+          label={isMapReady ? "スポットを読み込み中..." : "地図を読み込み中..."}
+        />
+      ) : null}
+    </div>
   );
 }

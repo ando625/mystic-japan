@@ -9,6 +9,7 @@ import { useSeason } from "@/hooks/useSeason";
 import { useProgressStore } from "@/stores/progress-store";
 import type { SpotCategory } from "@/types/domain";
 import { cn } from "@/lib/utils";
+import { LoadingIndicator } from "@/components/ui/LoadingIndicator";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { SpotCard } from "@/components/spot/SpotCard";
 
@@ -20,7 +21,7 @@ export default function SpotsPage() {
   const season = useSeason();
   const syncFromSpots = useProgressStore((state) => state.syncFromSpots);
   // 一覧APIの結果をZustandにも同期し、他画面の進行表示とずれないようにします。
-  const { data: spots = [] } = useQuery({
+  const { data: spots = [], isPending } = useQuery({
     queryKey: ["spots", token, season],
     queryFn: () => getSpots(token, season),
   });
@@ -52,6 +53,7 @@ export default function SpotsPage() {
           </button>
         ))}
       </div>
+      {isPending ? <LoadingIndicator label="スポットを読み込み中..." /> : null}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5">
         {filtered.map((spot) => (
           <SpotCard key={spot.id} compact spot={spot} />

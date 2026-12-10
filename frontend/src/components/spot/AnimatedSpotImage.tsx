@@ -3,6 +3,7 @@
 import { motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
 import { useEffect, useState } from "react";
+import { ImageLoading } from "@/components/spot/ImageLoading";
 import { defaultImage } from "@/data/fallback-spots";
 import { cn } from "@/lib/utils";
 
@@ -27,6 +28,8 @@ export function AnimatedSpotImage({
 
   // 画像読み込みに失敗した場合はdefaultImageへ差し替えるため、表示中srcをstateで持ちます。
   const [currentSrc, setCurrentSrc] = useState(src || defaultImage);
+  // 読み込みが終わった画像のsrcです。表示中のsrcと違う間は、読み込み中の印を出します。
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
 
   useEffect(() => {
     // サムネイル切り替えなどでsrcが変わったら、メイン画像も更新します。
@@ -53,7 +56,12 @@ export function AnimatedSpotImage({
           alt={alt}
           className="object-cover"
           fill
-          onError={() => setCurrentSrc(defaultImage)}
+          onError={() => {
+            setCurrentSrc(defaultImage);
+            // 代わりの画像も失敗した時に、印が回り続けないようにします。
+            setLoadedSrc(defaultImage);
+          }}
+          onLoad={() => setLoadedSrc(currentSrc)}
           priority={priority}
           sizes={sizes}
           src={currentSrc}
@@ -70,6 +78,7 @@ export function AnimatedSpotImage({
       <div className="spot-drift-layer pointer-events-none absolute inset-0" />
       <div className="spot-rain-layer pointer-events-none absolute inset-0 opacity-30" />
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_34%,rgba(5,8,22,0.22)_72%),linear-gradient(180deg,rgba(5,8,22,0.04),rgba(5,8,22,0.62))]" />
+      {loadedSrc !== currentSrc ? <ImageLoading /> : null}
     </div>
   );
 }

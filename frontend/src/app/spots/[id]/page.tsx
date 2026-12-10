@@ -13,6 +13,7 @@ import { BgmPanel } from "@/components/spot/BgmPanel";
 import { SpotDetailMedia } from "@/components/spot/SpotDetailMedia";
 import { SpotStampPanel } from "@/components/spot/SpotStampPanel";
 import { SpotStoryTabs } from "@/components/spot/SpotStoryTabs";
+import { LoadingIndicator } from "@/components/ui/LoadingIndicator";
 import { RarityStars } from "@/components/ui/RarityStars";
 import type { SpotMedia } from "@/types/domain";
 import { cn } from "@/lib/utils";
@@ -76,7 +77,7 @@ export default function SpotDetailPage() {
   const selectedMedia = media.find((item) => item.id === selectedMediaId) ?? media[0] ?? null;
 
   if (isLoading || !spot) {
-    return <main className="grid min-h-screen place-items-center text-slate-300">神域を読み込み中...</main>;
+    return <main><LoadingIndicator className="min-h-screen" label="神域を読み込み中..." /></main>;
   }
 
   return (

@@ -7,6 +7,7 @@ import { useParams } from "next/navigation";
 import { AiGuideChat } from "@/components/spot/AiGuideChat";
 import { SpotImage } from "@/components/spot/SpotImage";
 import { GlassPanel } from "@/components/ui/GlassPanel";
+import { LoadingIndicator } from "@/components/ui/LoadingIndicator";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { getSpot } from "@/lib/api";
 import { useAuthStore } from "@/stores/auth-store";
@@ -25,7 +26,7 @@ export default function AiGuidePage() {
   });
 
   if (isLoading || !spot) {
-    return <main className="grid min-h-screen place-items-center text-slate-300">AI旅ガイドを起動中...</main>;
+    return <main><LoadingIndicator className="min-h-screen" label="AI旅ガイドを起動中..." /></main>;
   }
 
   return (

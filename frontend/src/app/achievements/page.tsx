@@ -5,6 +5,7 @@ import { Badge, Compass, Gem, Sparkles } from "lucide-react";
 import { getAchievements } from "@/lib/api";
 import { useAuthStore } from "@/stores/auth-store";
 import { GlassPanel } from "@/components/ui/GlassPanel";
+import { LoadingIndicator } from "@/components/ui/LoadingIndicator";
 import { PageHeader } from "@/components/ui/PageHeader";
 
 const iconMap = {
@@ -18,7 +19,7 @@ const iconMap = {
 export default function AchievementsPage() {
   const { token } = useAuthStore();
   // Laravel側で現在の進行度を計算した称号一覧を取得します。
-  const { data: achievements = [] } = useQuery({
+  const { data: achievements = [], isPending } = useQuery({
     queryKey: ["achievements", token],
     queryFn: () => getAchievements(token),
   });
@@ -26,6 +27,7 @@ export default function AchievementsPage() {
   return (
     <main className="mx-auto max-w-5xl px-4 py-8 md:px-8">
       <PageHeader title="称号一覧" subtitle="旅の進行に応じて、神々の記憶が称号として刻まれます。" />
+      {isPending ? <LoadingIndicator label="称号を読み込み中..." /> : null}
       <div className="grid gap-4">
         {achievements.map((achievement) => {
           const Icon = iconMap[achievement.icon_name as keyof typeof iconMap] ?? Sparkles;
