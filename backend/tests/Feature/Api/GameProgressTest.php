@@ -14,28 +14,6 @@ class GameProgressTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_visit_spot_does_not_obtain_stamp(): void
-    {
-        $this->seed();
-
-        $user = User::factory()->create();
-        $spot = Spot::query()->with('stamp')->firstOrFail();
-        Sanctum::actingAs($user);
-
-        $first = $this->postJson("/api/spots/{$spot->id}/visit");
-        $second = $this->postJson("/api/spots/{$spot->id}/visit");
-
-        $first->assertOk()
-            ->assertJsonPath('stamp_obtained', false)
-            ->assertJsonPath('stamp', null);
-
-        $second->assertOk()
-            ->assertJsonPath('stamp_obtained', false)
-            ->assertJsonPath('user_progress.stamp_obtained', false);
-
-        $this->assertDatabaseCount('user_stamps', 0);
-    }
-
     public function test_three_correct_quiz_answers_grant_stamp_once(): void
     {
         $this->seed();

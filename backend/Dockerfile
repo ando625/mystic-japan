@@ -33,6 +33,11 @@ COPY . .
 RUN composer dump-autoload --optimize
 RUN php artisan config:clear && php artisan route:clear && php artisan view:clear
 
+# 管理者（root）ではなく一般ユーザー www-data で動かします。
+# ログやキャッシュを書き込む storage と bootstrap/cache だけ、www-data が書けるようにします。
+RUN chown -R www-data:www-data storage bootstrap/cache
+USER www-data
+
 EXPOSE 8000
 
 CMD ["sh", "docker/start.sh"]
