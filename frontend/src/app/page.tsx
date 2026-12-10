@@ -1,15 +1,20 @@
 "use client";
 
-import { BookOpen, Map } from "lucide-react";
+import { BookOpen, Flower2, Map } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
-
-const homeHeroImage = "/images/home/home.png";
+import { seasonBackgrounds } from "@/data/season-backgrounds";
+import { useSeason } from "@/hooks/useSeason";
+import { useSeasonStore } from "@/stores/season-store";
 
 // ホーム画面: home.pngを全面に見せ、旅の入口として地図と図鑑へ誘導します。
 export default function Home() {
   const reduceMotion = useReducedMotion();
+  const season = useSeason();
+  const setSeason = useSeasonStore((state) => state.setSeason);
+  const isSakura = season === "sakura";
+  const homeHeroImage = seasonBackgrounds[season].hero;
 
   return (
     <main className="relative isolate -mb-24 h-screen min-h-screen w-full overflow-hidden bg-[#03030b]">
@@ -31,6 +36,7 @@ export default function Home() {
             alt="日本神秘紀行の幻想的な絶景"
             className="object-cover"
             fill
+            key={homeHeroImage}
             priority
             sizes="100vw"
             src={homeHeroImage}
@@ -72,6 +78,20 @@ export default function Home() {
               図鑑を見る
             </Link>
           </div>
+          {/* 通常モードと桜モードを切り替えます。選んだモードはブラウザに保存されます。 */}
+          <button
+            aria-pressed={isSakura}
+            className={
+              isSakura
+                ? "mt-3 inline-flex min-h-9 items-center justify-center gap-1.5 rounded-[8px] border border-pink-200/40 bg-pink-400/20 px-3 text-sm font-medium text-pink-50 backdrop-blur-sm transition hover:bg-pink-400/30"
+                : "mt-3 inline-flex min-h-9 items-center justify-center gap-1.5 rounded-[8px] border border-white/10 bg-black/20 px-3 text-sm font-medium text-white/75 opacity-80 backdrop-blur-sm transition hover:border-pink-200/30 hover:bg-white/12 hover:text-white hover:opacity-100"
+            }
+            onClick={() => setSeason(isSakura ? "normal" : "sakura")}
+            type="button"
+          >
+            <Flower2 className="h-3.5 w-3.5" />
+            桜モード：{isSakura ? "ON" : "OFF"}
+          </button>
         </div>
       </motion.section>
     </main>

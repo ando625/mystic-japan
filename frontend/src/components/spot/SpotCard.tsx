@@ -7,9 +7,14 @@ import { categoryLabel } from "@/data/categories";
 import type { Spot } from "@/types/domain";
 import { GlassPanel } from "@/components/ui/GlassPanel";
 import { SpotImage } from "@/components/spot/SpotImage";
+import { useSeason } from "@/hooks/useSeason";
+import { spotCoverImageFor } from "@/lib/spot-images";
 
 // スポットカード: 一覧・地図サイドバー・図鑑で使う、画像中心の共通カードです。
 export function SpotCard({ spot, compact = false }: { spot: Spot; compact?: boolean }) {
+  // 桜モードで桜画像があるスポットは、カードの代表画像も桜版にします。
+  const coverImage = spotCoverImageFor(spot, useSeason());
+
   return (
     <Link href={`/spots/${spot.id}`} className="group block">
       <motion.div
@@ -20,7 +25,8 @@ export function SpotCard({ spot, compact = false }: { spot: Spot; compact?: bool
       >
         <GlassPanel className="overflow-hidden transition duration-300 group-hover:border-violet-200/50 group-hover:shadow-[0_0_34px_rgba(168,85,247,0.34)]">
           <div className={compact ? "relative aspect-[4/3]" : "relative aspect-[5/4]"}>
-            <SpotImage alt={spot.name} src={spot.image_url} />
+            {/* SpotImageは最初のsrcを覚えるので、モード切替で画像が変わるようkeyで作り直します。 */}
+            <SpotImage alt={spot.name} key={coverImage} src={coverImage} />
             <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/8 to-transparent" />
             {/* 未解放スポットは少し暗くして、まだ記憶が閉じていることを表現します。 */}
             {!spot.is_unlocked ? (

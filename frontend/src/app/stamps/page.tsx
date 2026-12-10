@@ -6,6 +6,7 @@ import { LockKeyhole, ScrollText } from "lucide-react";
 import Link from "next/link";
 import { getStamps } from "@/lib/api";
 import { useAuthStore } from "@/stores/auth-store";
+import { useSeason } from "@/hooks/useSeason";
 import { useProgressStore } from "@/stores/progress-store";
 import { StampSeal } from "@/components/stamp/StampSeal";
 import { GlassPanel } from "@/components/ui/GlassPanel";
@@ -15,11 +16,13 @@ import { RarityStars } from "@/components/ui/RarityStars";
 // 御朱印帳画面: DBのuser_stampsをもとに、獲得済み/未獲得の御朱印を一覧表示します。
 export default function StampsPage() {
   const { token } = useAuthStore();
+  // 桜モードの時だけ桜限定スポットも取得するため、表示モードをクエリに含めます。
+  const season = useSeason();
   const syncFromStamps = useProgressStore((state) => state.syncFromStamps);
   // ログイン中はユーザーごとの獲得状態、未ログイン時は未獲得状態の一覧を取得します。
   const { data: stamps = [] } = useQuery({
-    queryKey: ["stamps", token],
-    queryFn: () => getStamps(token),
+    queryKey: ["stamps", token, season],
+    queryFn: () => getStamps(token, season),
   });
 
   useEffect(() => {

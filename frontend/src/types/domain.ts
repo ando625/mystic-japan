@@ -6,6 +6,9 @@ export type SpotCategory =
   | "forest_mountain"
   | "other";
 
+// 画面全体の表示モードです。APIの ?season= に渡す値と同じです。
+export type Season = "normal" | "sakura";
+
 // Laravelのspots APIから返る、スポット詳細の中心データです。
 export type Spot = {
   id: number;
@@ -21,6 +24,8 @@ export type Spot = {
   longitude: number;
   image_url?: string | null;
   images?: string[] | null;
+  // 桜モードの時に images の代わりに表示する画像です。無いスポットは空配列です。
+  sakura_images?: string[] | null;
   media?: SpotMedia[] | null;
   music_url?: string | null;
   video_url?: string | null;
@@ -28,6 +33,8 @@ export type Spot = {
   mystic_points: number;
   // trueなら新規ユーザー登録/ログイン時に最初から解放されます。
   is_initially_unlocked?: boolean;
+  // trueなら桜モードの時だけ表示されるボーナススポットです。
+  is_sakura_only?: boolean;
   // ログインユーザーにとって解放済みかどうかです。
   is_unlocked: boolean;
   unlocked_at?: string | null;

@@ -7,12 +7,15 @@ import { GlassPanel } from "@/components/ui/GlassPanel";
 import { GlowButton } from "@/components/ui/GlowButton";
 import { SpotImage } from "@/components/spot/SpotImage";
 import { cn } from "@/lib/utils";
+import { useSeason } from "@/hooks/useSeason";
+import { spotCoverImageFor } from "@/lib/spot-images";
 
 // BGMパネル: スポットに設定されたmusic_urlをアプリ共通のBGMストアで再生/停止します。
 export function BgmPanel({ spot, embedded = false }: { spot: Spot; embedded?: boolean }) {
   const { currentTrack, isPlaying, pause, playSpot } = useBgmStore();
   // 今このスポットの曲が再生中かどうかで、ボタンの表示を切り替えます。
   const active = currentTrack?.id === `spot-${spot.id}` && isPlaying;
+  const coverImage = spotCoverImageFor(spot, useSeason());
   const content = (
     <>
       <div className="flex items-center gap-3">
@@ -22,7 +25,8 @@ export function BgmPanel({ spot, embedded = false }: { spot: Spot; embedded?: bo
             embedded ? "h-10 w-10" : "h-14 w-14",
           )}
         >
-          <SpotImage alt={`${spot.name} BGM`} src={spot.image_url} />
+          {/* SpotImageは最初のsrcを覚えるので、モード切替で画像が変わるようkeyで作り直します。 */}
+          <SpotImage alt={`${spot.name} BGM`} key={coverImage} src={coverImage} />
         </div>
         <div className="min-w-0 flex-1">
           <p className="text-xs text-cyan-100/65">神域の調べ</p>

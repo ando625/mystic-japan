@@ -81,8 +81,11 @@ class AuthController extends Controller
         $progress->ensureInitialSpots($user);
 
         // マイページ用に、スポット総数とユーザーの解放数を集計します。
-        $totalSpots = Spot::query()->count();
-        $unlockedCount = $user->collections()->count();
+        // 図鑑と同じく、桜限定スポットはボーナス扱いなので数えません。
+        $totalSpots = Spot::query()->regular()->count();
+        $unlockedCount = $user->collections()
+            ->whereHas('spot', fn ($query) => $query->regular())
+            ->count();
 
         return response()->json([
             'user' => $this->userPayload($user),

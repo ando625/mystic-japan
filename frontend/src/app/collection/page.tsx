@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { BookOpen, Gem } from "lucide-react";
 import { getCollection, getSpots } from "@/lib/api";
 import { useAuthStore } from "@/stores/auth-store";
+import { useSeason } from "@/hooks/useSeason";
 import { completionRate } from "@/lib/utils";
 import { GlassPanel } from "@/components/ui/GlassPanel";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -12,10 +13,12 @@ import { SpotCard } from "@/components/spot/SpotCard";
 // 図鑑コレクション画面: 解放率、解放数、神秘ポイントをまとめて確認する画面です。
 export default function CollectionPage() {
   const { token } = useAuthStore();
+  // 桜モードの時だけ桜限定スポットも取得するため、表示モードをクエリに含めます。
+  const season = useSeason();
   // スポット一覧と集計APIを両方取得し、API集計がない時はフロント側で最低限の集計を行います。
   const { data: spots = [] } = useQuery({
-    queryKey: ["spots", token],
-    queryFn: () => getSpots(token),
+    queryKey: ["spots", token, season],
+    queryFn: () => getSpots(token, season),
   });
   const { data: collection } = useQuery({
     queryKey: ["collection", token],

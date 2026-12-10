@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { categories } from "@/data/categories";
 import { getSpots } from "@/lib/api";
 import { useAuthStore } from "@/stores/auth-store";
+import { useSeason } from "@/hooks/useSeason";
 import { useProgressStore } from "@/stores/progress-store";
 import type { SpotCategory } from "@/types/domain";
 import { cn } from "@/lib/utils";
@@ -15,11 +16,13 @@ import { SpotCard } from "@/components/spot/SpotCard";
 export default function SpotsPage() {
   const [category, setCategory] = useState<SpotCategory | "all">("all");
   const { token } = useAuthStore();
+  // 桜モードの時だけ桜限定スポットも取得するため、表示モードをクエリに含めます。
+  const season = useSeason();
   const syncFromSpots = useProgressStore((state) => state.syncFromSpots);
   // 一覧APIの結果をZustandにも同期し、他画面の進行表示とずれないようにします。
   const { data: spots = [] } = useQuery({
-    queryKey: ["spots", token],
-    queryFn: () => getSpots(token),
+    queryKey: ["spots", token, season],
+    queryFn: () => getSpots(token, season),
   });
 
   useEffect(() => {
