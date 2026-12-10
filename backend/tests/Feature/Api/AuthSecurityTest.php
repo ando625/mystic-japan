@@ -4,6 +4,7 @@ namespace Tests\Feature\Api;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 class AuthSecurityTest extends TestCase
@@ -45,6 +46,34 @@ class AuthSecurityTest extends TestCase
         ])->assertUnprocessable();
     }
 
+    public function test_registration_is_limited_to_three_accounts_per_hour_per_client(): void
+    {
+        for ($i = 1; $i <= 3; $i++) {
+            $this->registerFrom('203.0.113.1', "user{$i}@example.com")->assertCreated();
+        }
+
+        // メールアドレスを変えても、同じ接続元からの4件目は止まります。
+        $this->registerFrom('203.0.113.1', 'user4@example.com')->assertTooManyRequests();
+        $this->assertDatabaseMissing('users', ['email' => 'user4@example.com']);
+
+        // 別の接続元の人は、巻き込まれずに登録できます。
+        $this->registerFrom('203.0.113.2', 'other@example.com')->assertCreated();
+
+        // 1時間を過ぎると、また登録できます。
+        $this->travel(61)->minutes();
+        $this->registerFrom('203.0.113.1', 'user4@example.com')->assertCreated();
+    }
+
+    public function test_failed_registration_is_not_counted(): void
+    {
+        // パスワードが短くて登録できなかった分は、回数に入りません。
+        for ($i = 1; $i <= 4; $i++) {
+            $this->registerFrom('203.0.113.1', "typo{$i}@example.com", 'short')->assertUnprocessable();
+        }
+
+        $this->registerFrom('203.0.113.1', 'traveler@example.com')->assertCreated();
+    }
+
     public function test_token_expires_after_seven_days(): void
     {
         $user = User::factory()->create(['password' => 'password123']);
@@ -62,5 +91,15 @@ class AuthSecurityTest extends TestCase
         $this->app['auth']->forgetGuards();
 
         $this->withToken($token)->getJson('/api/me')->assertUnauthorized();
+    }
+
+    private function registerFrom(string $clientIp, string $email, string $password = 'password123'): TestResponse
+    {
+        return $this->postJson('/api/register', [
+            'name' => '旅人',
+            'email' => $email,
+            'password' => $password,
+            'password_confirmation' => $password,
+        ], ['CF-Connecting-IP' => $clientIp]);
     }
 }
