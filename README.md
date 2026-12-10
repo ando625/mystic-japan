@@ -124,6 +124,16 @@ Next.jsからLaravel APIを呼び、LaravelからGemini APIへ質問を送りま
 
 スポット名・神話・歴史・豆知識などをプロンプトに入れることで、その場所に合った回答を返せるようにしています。
 
+誰でも登録できるため、Gemini APIの無料枠を使い切られないよう、質問の回数を制限しています。上限を超えると、Laravelが429を返し、画面に「質問が多すぎます」と表示します。
+
+| 制限 | 初期値 | 変える環境変数 |
+|---|---|---|
+| 1人あたり1分間 | 5回 | `AI_GUIDE_PER_MINUTE` |
+| 1人あたり1日 | 30回 | `AI_GUIDE_PER_USER_PER_DAY` |
+| 全員あわせて1日 | 200回 | `AI_GUIDE_TOTAL_PER_DAY` |
+
+回数は Laravel のキャッシュ（`CACHE_STORE=database`）に数えています。
+
 ### 7. BGMつきの体験
 
 アプリ全体のBGMと、スポットごとのBGMを用意しています。
@@ -141,6 +151,8 @@ Next.jsからLaravel APIを呼び、LaravelからGemini APIへ質問を送りま
 ### 9. Render無料枠へのデプロイ
 
 Renderで動かせるように、`render.yaml` とDockerfileを用意しています。
+
+データベースは、期限の無い無料プランがある Neon の PostgreSQL を使っています（Render の無料のデータベースは30日で消えるため）。手順は [Renderデプロイ手順](./docs/09-render.md) にまとめています。
 
 画像や音楽はアップロード保存ではなく、URLやpublic配下のファイルとして扱う形にしています。
 
@@ -179,7 +191,8 @@ Renderで動かせるように、`render.yaml` とDockerfileを用意してい�
 
 ### バックエンド
 
-- Laravel 12
+- PHP 8.5
+- Laravel 13
 - Laravel Sanctum
 - REST API
 - PostgreSQL
@@ -196,6 +209,7 @@ Renderで動かせるように、`render.yaml` とDockerfileを用意してい�
 - Docker Compose
 - Dockerfile
 - Render
+- Neon（PostgreSQL）
 - GitHub
 
 ---
@@ -426,3 +440,41 @@ docker compose up -d --build
 
 ---
 
+## バージョンアップと脆弱性チェック
+
+### バージョンアップ（2026年11月）
+
+バックエンドを Laravel 12 から Laravel 13 に更新し、PHP の下限を 8.4 にしました（[公式のアップグレードガイド](https://laravel.com/docs/13.x/upgrade)に沿って実施）。
+
+| 対象 | 変更前 | 変更後 | セキュリティ修正の期限 |
+|---|---|---|---|
+| PHP | 8.4（composer.json は ^8.2） | 8.4 | 2028-12-31 |
+| Laravel | 12 | 13 | 2028-03-17 |
+
+- 期限の出典: [PHP Supported Versions](https://www.php.net/supported-versions.php) / [Laravel Release Notes](https://laravel.com/docs/13.x/releases)
+- `composer audit` で検出された脆弱性は、更新前の32件から0件になりました
+
+### PHP 8.5 への更新（2026年11月）
+
+PHP 8.4 のバグ修正が 2026-12-31 で終わるため、PHP 8.5 に更新しました（Docker・composer.json・CI）。
+
+| 対象 | 変更前 | 変更後 | バグ修正の期限 | セキュリティ修正の期限 |
+|---|---|---|---|---|
+| PHP | 8.4 | 8.5 | 2027-12-31 | 2029-12-31 |
+
+- 期限の出典: [PHP Supported Versions](https://www.php.net/supported-versions.php)
+- Laravel 13 は PHP 8.3〜8.5 に対応しています（[Laravel Release Notes](https://laravel.com/docs/13.x/releases)）
+
+### 脆弱性チェックの方法
+
+```bash
+cd backend
+composer audit
+```
+
+### 自動チェック
+
+| 仕組み | 内容 |
+|---|---|
+| GitHub Actions（`.github/workflows/composer-audit.yml`） | `main` への push・PR・毎週月曜に `composer audit` を実行し、問題があれば失敗にする |
+| Dependabot（`.github/dependabot.yml`） | composer と `backend/Dockerfile` の更新を毎週チェックし、更新があれば PR を作る |
