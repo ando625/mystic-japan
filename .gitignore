@@ -1,0 +1,9 @@
+# 手元の秘密の設定（APIキーなど）は GitHub に載せない
+.env
+.env.*
+
+# 見本は GitHub に載せる（本物のキーは書かない）
+!.env.example
+
+# Mac が自動で作るファイル
+.DS_Store
